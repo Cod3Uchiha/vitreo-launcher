@@ -128,11 +128,12 @@ fun ClockWidgetCard(
             } else if (classic) {
                 BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
                     val fontScale = LocalDensity.current.fontScale
+                    val widgetWidth = maxWidth
                     Column(Modifier.fillMaxSize()) {
                         Text(dateLabel, color = if (isDark) Color(0xffc7c7cc) else Color(0xff6e6e73),
                             fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
                         Text(digitalTime, color = if (isDark) Color.White else Color(0xff1c1c1e),
-                            fontSize = minOf(24f, maxWidth.value / 5.3f / fontScale).sp,
+                            fontSize = minOf(24f, widgetWidth.value / 5.3f / fontScale).sp,
                             fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
                         AnalogClockFace(calendar, secondsVisible, isDark,
                             Modifier.weight(1f).fillMaxWidth().padding(top = 3.dp))
