@@ -73,11 +73,13 @@ fun ClockWidgetCard(
     val cyber = LocalCyber.current
     val palette = LocalCyberPalette.current
     val cyberdeckMode = dev.vitreo.launcher.core.CYBER_EFFECT_CYBERDECK_WIDGETS in LocalGlass.current.appearance.cyberNightEffects
+    val dateLabel = SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(Date(now))
+    val digitalTime = SimpleDateFormat("HH.mm.ss.", Locale.getDefault()).format(Date(now))
 
     Box(modifier.testTag("clock_widget_card")) {
         GlassPanel(
             Modifier.fillMaxSize()
-                .semantics { contentDescription = "Clock, $timeLabel" }
+                .semantics { contentDescription = "Clock, $timeLabel, $dateLabel" }
                 .clickable(onClick = if (editing && onEdit != null) onEdit else onClick),
             radius = 28f,
             material = GlassMaterial.Regular,
@@ -123,8 +125,39 @@ fun ClockWidgetCard(
                         }
                     }
                 }
+            } else if (classic) {
+                BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    val fontScale = LocalDensity.current.fontScale
+                    Column(Modifier.fillMaxSize()) {
+                        Text(dateLabel, color = if (isDark) Color(0xffc7c7cc) else Color(0xff6e6e73),
+                            fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+                        Text(digitalTime, color = if (isDark) Color.White else Color(0xff1c1c1e),
+                            fontSize = minOf(24f, maxWidth.value / 5.3f / fontScale).sp,
+                            fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+                        AnalogClockFace(calendar, secondsVisible, isDark,
+                            Modifier.weight(1f).fillMaxWidth().padding(top = 3.dp))
+                    }
+                }
             } else {
-                Canvas(Modifier.fillMaxSize().padding(14.dp)) {
+                AnalogClockFace(calendar, secondsVisible, isDark, Modifier.fillMaxSize().padding(14.dp))
+            }
+        }
+        if (editing) {
+            IconButton(
+                onClick = { onEdit?.invoke() ?: onClick() },
+                modifier = Modifier.align(Alignment.TopEnd).size(36.dp).padding(4.dp)
+            ) {
+                Box(Modifier.fillMaxSize().clip(CircleShape).background(Color.Black.copy(alpha = .45f)), contentAlignment = Alignment.Center) {
+                    LauncherSymbol(Icons.Outlined.MoreHoriz, "Edit Clock Widget", Modifier.size(18.dp), tint = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnalogClockFace(calendar: Calendar, secondsVisible: Boolean, isDark: Boolean, modifier: Modifier) {
+    Canvas(modifier) {
                     val r = min(size.width, size.height) * .44f
                     val center = Offset(size.width / 2f, size.height / 2f)
                     val dialColor = if (isDark) Color(0xff151518) else Color(0xfff7f7f5)
@@ -160,19 +193,6 @@ fun ClockWidgetCard(
                     }
                     drawCircle(handColor, 3.2.dp.toPx(), center)
                     if (secondsVisible) drawCircle(Color(0xffff9f0a), 1.8.dp.toPx(), center)
-                }
-            }
-        }
-        if (editing) {
-            IconButton(
-                onClick = { onEdit?.invoke() ?: onClick() },
-                modifier = Modifier.align(Alignment.TopEnd).size(36.dp).padding(4.dp)
-            ) {
-                Box(Modifier.fillMaxSize().clip(CircleShape).background(Color.Black.copy(alpha = .45f)), contentAlignment = Alignment.Center) {
-                    LauncherSymbol(Icons.Outlined.MoreHoriz, "Edit Clock Widget", Modifier.size(18.dp), tint = Color.White)
-                }
-            }
-        }
     }
 }
 
